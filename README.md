@@ -8,7 +8,7 @@ não há Wi-Fi e watchdog de tarefas com reinício automático.
 
 Projeto final da disciplina de Sistemas Embarcados — Engenharia de Computação, 5º semestre.
 
-![Arquitetura de software](docs/diagramas/arq-software.png)
+
 
 ## Funcionalidades
 
