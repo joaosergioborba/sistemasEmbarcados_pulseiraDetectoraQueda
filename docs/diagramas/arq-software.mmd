@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph CORE1["Núcleo 1 (APP_CPU)"]
+        ACQ["Aquisição<br/>prio 5 · pilha 4096<br/>100 Hz vTaskDelayUntil"]
+        DET["Detecção<br/>prio 4 · pilha 4096<br/>FallDetector + CSV debug"]
+        UI["Alerta/UI<br/>prio 3 · pilha 3072<br/>botões (20 ms) + padrões"]
+    end
+    subgraph CORE0["Núcleo 0 (PRO_CPU, junto com a pilha Wi-Fi)"]
+        SUP["Supervisora WDT<br/>prio 6 · pilha 3072<br/>período 1 s"]
+        COM["Comunicação<br/>prio 2 · pilha 10240<br/>Wi-Fi, NTP, Telegram"]
+        BATT["Bateria<br/>prio 1 · pilha 3072<br/>período 10 s"]
+    end
+    ACQ -- "qSamples (ImuSample ×32)" --> DET
+    UI -- "qDetCmd (CANCEL, SOS)" --> DET
+    DET -- "qUiCmd (ALARM_START, ...)" --> UI
+    COM -- "qUiCmd (SENT_OK, SEND_PENDING)" --> UI
+    DET -- "push" --> EQ[("EventQueue<br/>NVS + mutex")]
+    BATT -- "push" --> EQ
+    EQ -- "peek/pop" --> COM
+    EG{{"Event Group egSystem<br/>EVENT_PENDING · WIFI_PRECONNECT<br/>LOW_BATTERY · SENSOR_FAULT · TIME_SYNCED"}}
+    DET -.-> EG
+    BATT -.-> EG
+    ACQ -.-> EG
+    EG -.-> COM
+    EG -.-> UI
+    ACQ -- heartbeat --> SUP
+    DET -- heartbeat --> SUP
+    UI -- heartbeat --> SUP
+    COM -- heartbeat --> SUP
+    TWDT["Task Watchdog Timer<br/>timeout 8 s, panic → reset"]
+    ACQ -- esp_task_wdt_reset --> TWDT
+    DET -- esp_task_wdt_reset --> TWDT
+    UI -- esp_task_wdt_reset --> TWDT
+    COM -- esp_task_wdt_reset --> TWDT
+    SUP -- "esp_task_wdt_reset<br/>(só se todos os heartbeats em dia)" --> TWDT

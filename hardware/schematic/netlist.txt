@@ -1,0 +1,57 @@
+# Netlist gerada por hardware/schematic/netlist.py — NÃO EDITAR À MÃO
+
+## Componentes
+U1   ESP32 DevKit V1 30 pinos                      Microcontrolador
+U2   GY-521 (MPU6050)                              IMU acelerômetro/giroscópio
+U3   Módulo TP4056 + DW01A + FS8205A (USB-C)       Carregador LiPo com proteção
+U4   HT7833 (ou ME6211C33)                         Regulador LDO 3,3 V
+BT1  LiPo 3,7 V 1000 mAh                           Bateria
+SW1  SS12D00                                       Chave liga/desliga
+SW2  Táctil 12x12                                  Botão CANCELAR (Estou bem)
+SW3  Táctil 12x12                                  Botão SOS
+R1   100k                                          Divisor bateria (alto)
+R2   100k                                          Divisor bateria (baixo)
+R3   220R                                          Resistor LED vermelho
+R4   220R                                          Resistor LED verde
+R5   1k                                            Base Q1 (buzzer)
+R6   10k                                           Pull-down base Q1
+R7   680R                                          Base Q2 (vibracall)
+R8   10k                                           Pull-down base Q2
+C1   10uF                                          Entrada LDO
+C2   10uF                                          Saída LDO
+C3   100nF                                         Filtro ADC bateria
+C4   100nF                                         Desacoplamento MPU6050
+D1   5 mm vermelho                                 LED vermelho
+D2   5 mm verde                                    LED verde
+D3   1N4148                                        Roda livre buzzer
+D4   1N4148                                        Roda livre vibracall
+Q1   BC337-25 (NPN)                                Driver buzzer
+Q2   BC337-25 (NPN)                                Driver vibracall
+BZ1  3-5 V                                         Buzzer ativo
+M1   Moeda 10 mm 3 V                               Motor de vibração
+
+## Redes
+BAT_P       : BT1.+ U3.B+
+BAT_N       : BT1.- U3.B-
+VBAT_OUT    : U3.OUT+ SW1.COM
+VBAT_SW     : SW1.NO U4.VIN C1.1 R1.1 BZ1.+ D3.K M1.+ D4.K
++3V3        : U4.VOUT C2.1 U1.3V3 U2.VCC C4.1
+GND         : U3.OUT- U4.GND C1.2 C2.2 C3.2 C4.2 U1.GND U2.GND U2.AD0 R2.2 D1.K D2.K Q1.E Q2.E R6.2 R8.2 SW2.2 SW3.2
+I2C_SDA     : U1.GPIO21 U2.SDA
+I2C_SCL     : U1.GPIO22 U2.SCL
+VBAT_SENSE  : R1.2 R2.1 C3.1 U1.GPIO34
+LED_R_CTRL  : U1.GPIO26 R3.1
+LED_R_A     : R3.2 D1.A
+LED_G_CTRL  : U1.GPIO27 R4.1
+LED_G_A     : R4.2 D2.A
+BUZZER_CTRL : U1.GPIO25 R5.1
+Q1_BASE     : R5.2 R6.1 Q1.B
+BZ_N        : BZ1.- Q1.C D3.A
+VIB_CTRL    : U1.GPIO23 R7.1
+Q2_BASE     : R7.2 R8.1 Q2.B
+VIB_N       : M1.- Q2.C D4.A
+BTN_CANCEL  : U1.GPIO32 SW2.1
+BTN_SOS     : U1.GPIO33 SW3.1
+
+## Não conectados
+U1.VIN U2.XDA U2.XCL U2.INT U3.IN+ U3.IN-

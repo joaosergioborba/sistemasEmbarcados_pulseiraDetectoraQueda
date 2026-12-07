@@ -1,0 +1,26 @@
+flowchart TD
+    A([Nova amostra IMU]) --> B["SVM = √(ax²+ay²+az²)<br/>atualiza filtro complementar (gravidade estimada)"]
+    B --> C{Estado?}
+    C -- MONITORANDO --> D["Atualiza gravidade de referência (τ = 2 s)<br/>registra queda livre se SVM < 0,6 g"]
+    D --> E{SVM > IMPACT_THRESHOLD_G?}
+    E -- não --> Z([Fim])
+    E -- sim --> F["Congela referência<br/>estado = IMPACTO, t0 = t"]
+    F --> Z
+    C -- IMPACTO --> G{"t − t0 ≥ POST_IMPACT_SETTLE_MS?"}
+    G -- não --> Z
+    G -- sim --> H["Zera estatísticas<br/>estado = VERIFICA_INATIVIDADE"]
+    H --> Z
+    C -- VERIFICA_INATIVIDADE --> I["Acumula média e variância do SVM"]
+    I --> J{"Janela INACTIVITY_WINDOW_MS completa?"}
+    J -- não --> Z
+    J -- sim --> K{"σ ≤ 0,10 g e |média − 1| ≤ 0,20 g?"}
+    K -- não --> M["FALSE_ALARM_DISCARDED<br/>estado = MONITORANDO"]
+    K -- sim --> L{"Δorientação ≥ 60°?"}
+    L -- não --> M
+    L -- sim --> N["FALL_CONFIRMED<br/>estado = ALERTA_PENDENTE<br/>alarme local + pré-conexão Wi-Fi"]
+    M --> Z
+    N --> Z
+    C -- ALERTA_PENDENTE --> O{"t − t_alerta ≥ CANCEL_WINDOW_MS?"}
+    O -- não --> Z
+    O -- sim --> P["ALERT_TIMEOUT_SEND<br/>estado = ENVIANDO"]
+    P --> Z

@@ -1,0 +1,7 @@
+{
+  "name": "fallcore",
+  "version": "1.0.0",
+  "description": "Lógica pura (sem hardware) do detector de quedas: algoritmo, filtros, debounce, bateria, fila de eventos, supervisão por heartbeat e formatação de mensagens. Compila no ESP32 e no PC (testes/simulador).",
+  "build": { "srcDir": "src", "includeDir": "include" },
+  "platforms": "*"
+}

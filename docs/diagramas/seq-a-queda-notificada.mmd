@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor Idoso
+    participant ACQ as Tarefa Aquisição
+    participant DET as Tarefa Detecção (FallDetector)
+    participant UI as Tarefa Alerta/UI
+    participant COM as Tarefa Comunicação
+    participant NVS as Fila persistente (NVS)
+    participant TG as Telegram API
+    actor Cuidador
+
+    Idoso->>ACQ: queda (pico de aceleração)
+    loop a cada 10 ms (100 Hz)
+        ACQ->>DET: ImuSample via qSamples
+    end
+    DET->>DET: SVM > IMPACT_THRESHOLD_G → IMPACTO
+    DET->>DET: espera POST_IMPACT_SETTLE_MS e janela de inatividade
+    DET->>DET: inativo e Δorientação ≥ 60° → ALERTA_PENDENTE
+    DET->>NVS: grava alerta pendente (sobrevive a reset)
+    DET->>UI: UiCmd ALARM_START (≤ 2 s, RNF01)
+    DET->>COM: bit EG_WIFI_PRECONNECT
+    COM->>COM: liga Wi-Fi e conecta (em fatias, alimentando o WDT)
+    UI-->>Idoso: buzzer + LED vermelho + vibração por 20 s
+    Note over DET: CANCEL_WINDOW_MS expira sem cancelamento
+    DET->>NVS: push(Evento FALL) e limpa alerta pendente
+    DET->>COM: bit EG_EVENT_PENDING
+    DET->>UI: UiCmd ALARM_SENDING
+    COM->>NVS: peek()
+    COM->>TG: POST /bot<token>/sendMessage (timeouts curtos)
+    TG-->>COM: 200 {"ok":true}
+    COM->>NVS: pop()
+    COM->>UI: UiCmd SENT_OK
+    TG-->>Cuidador: "🚨 ALERTA DE QUEDA ..."
+    UI-->>Idoso: LED verde + 2 bipes curtos (mensagem enviada)

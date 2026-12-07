@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Idoso
+    participant UI as Tarefa Alerta/UI
+    participant DET as Tarefa Detecção
+    participant NVS as Fila persistente (NVS)
+    participant COM as Tarefa Comunicação
+    participant TG as Telegram API
+    actor Cuidador
+
+    Idoso->>UI: segura SOS (GPIO33) por ≥ SOS_HOLD_MS (1 s)
+    UI->>DET: DetCmd SOS
+    DET->>DET: triggerSos() → estado SOS
+    DET->>NVS: push(Evento SOS)
+    DET->>UI: SOS_ACK
+    DET->>COM: EG_EVENT_PENDING
+    UI-->>Idoso: LED vermelho fixo + 3 bipes
+    COM->>COM: liga Wi-Fi se necessário
+    COM->>TG: sendMessage("🆘 PEDIDO DE SOCORRO (SOS) ...")
+    TG-->>COM: 200 OK
+    COM->>NVS: pop()
+    COM->>UI: SENT_OK
+    TG-->>Cuidador: notificação SOS
+    DET->>DET: notifySent() → MONITORANDO

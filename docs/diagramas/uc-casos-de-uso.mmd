@@ -1,0 +1,36 @@
+%% Diagrama de casos de uso (notação UML aproximada em Mermaid)
+flowchart LR
+    idoso(["👤 Idoso (usuário)"])
+    cuidador(["👤 Cuidador"])
+    telegram(["🖥️ Serviço Telegram"])
+    equipe(["👤 Equipe de desenvolvimento"])
+
+    subgraph SIS["Sistema: Detector de Quedas Vestível"]
+        UC1((Monitorar movimento))
+        UC2((Detectar queda))
+        UC3((Cancelar alerta))
+        UC4((Acionar SOS))
+        UC5((Notificar cuidador))
+        UC6((Monitorar bateria))
+        UC7((Armazenar evento offline e reenviar))
+        UC8((Registrar dados brutos - debug))
+        UC9((Configurar parâmetros))
+        UC10((Recuperar de falha - watchdog))
+    end
+
+    idoso --- UC1
+    idoso --- UC3
+    idoso --- UC4
+    UC5 --- cuidador
+    UC5 --- telegram
+    equipe --- UC8
+    equipe --- UC9
+
+    UC1 -. "«include»" .-> UC2
+    UC2 -. "«include»" .-> UC5
+    UC3 -. "«extend» (durante a janela de cancelamento)" .-> UC2
+    UC4 -. "«include»" .-> UC5
+    UC6 -. "«extend» (bateria fraca)" .-> UC5
+    UC7 -. "«extend» (sem Wi-Fi / falha HTTP)" .-> UC5
+    UC8 -. "«extend» (modo debug ativo)" .-> UC1
+    UC10 -. "«include»" .-> UC5

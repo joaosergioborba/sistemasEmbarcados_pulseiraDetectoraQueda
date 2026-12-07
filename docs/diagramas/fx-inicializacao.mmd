@@ -1,0 +1,22 @@
+flowchart TD
+    A([Energização / reset]) --> B["Serial 115200, CPU 80 MHz<br/>GPIOs de saída em nível baixo"]
+    B --> C["esp_reset_reason()"]
+    C --> D["Abre NVS: boot_count++<br/>se WDT: wdt_resets++ · se brownout: brownout_resets++"]
+    D --> E["Log: [BOOT] causa=... boots=... wdt=..."]
+    E --> F["Carrega EventQueue da NVS<br/>(eventos não enviados do boot anterior)"]
+    F --> G{"Alerta pendente gravado?"}
+    G -- sim --> H["push(FALL, flag RETOMADO)<br/>apaga alerta pendente"]
+    G -- não --> I
+    H --> I{"Causa anormal?<br/>(WDT, pânico, brownout)"}
+    I -- sim --> J["push(REBOOT com causa)"]
+    I -- não --> K
+    J --> K["Inicializa IMU (3 tentativas) e calibra offsets"]
+    K --> L{"IMU ok?"}
+    L -- não --> M["EG_SENSOR_FAULT + push(SENSOR_FAULT)<br/>Aquisição tenta reinicializar a cada 2 s"]
+    L -- sim --> N
+    M --> N["Cria filas, event group e tarefas"]
+    N --> O["Configura TWDT (8 s, panic) e inscreve tarefas críticas"]
+    O --> P{"Fila não vazia?"}
+    P -- sim --> Q["EG_EVENT_PENDING → Comunicação liga Wi-Fi"]
+    P -- não --> R
+    Q --> R(["Monitorando (meta < 5 s desde o reset)"])

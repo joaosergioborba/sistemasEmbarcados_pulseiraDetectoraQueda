@@ -1,0 +1,84 @@
+classDiagram
+    direction LR
+    class FallDetector {
+        +FallDetector(FallDetectorConfig)
+        +update(ImuSample) DetectorEvent
+        +cancel(now_ms) bool
+        +triggerSos(now_ms) bool
+        +notifySent()
+        +state() FallState
+        +svm() float
+        +tiltDeg() float
+        +orientationChangeDeg() float
+    }
+    class ComplementaryGravity {
+        +update(ax,ay,az,gx,gy,gz,dt)
+        +angleTo(Vec3) float
+        +tiltFromAxisDeg() float
+    }
+    class MovingAverage {
+        +push(x) float
+        +mean() float
+    }
+    class RunningStats {
+        +add(x)
+        +mean() float
+        +stddev() float
+    }
+    class Debouncer {
+        +update(raw_pressed, now_ms) ButtonEvent
+    }
+    class BatteryMonitor {
+        +update(mv) BatteryTransition
+        +percent() int
+        +isLow() bool
+    }
+    class EventQueue {
+        +push(Event) bool
+        +peek(Event&) bool
+        +pop() bool
+        +size() int
+    }
+    class IKeyValueStore {
+        <<interface>>
+        +load(key, buf, len) bool
+        +save(key, buf, len) bool
+    }
+    class NvsStore
+    class MemoryStore
+    class HeartbeatSupervisor {
+        +registerTask(id, deadline_ms, now)
+        +beat(id, now)
+        +allAlive(now) bool
+        +firstLate(now) int
+    }
+    class Backoff {
+        +nextDelayMs() uint32
+        +reset()
+    }
+    class MessageFormat {
+        +formatEventMessage(...)
+        +buildTelegramBody(...)
+        +urlEncode(...)
+    }
+    class ResetReason {
+        +resetCauseName(cause)
+        +isWatchdogCause(cause) bool
+    }
+    FallDetector --> ComplementaryGravity
+    FallDetector --> RunningStats
+    EventQueue --> IKeyValueStore
+    IKeyValueStore <|.. NvsStore
+    IKeyValueStore <|.. MemoryStore
+    class WatchdogManager {
+        +begin()
+        +heartbeat(TaskId)
+        +supervisorTask()
+    }
+    WatchdogManager --> HeartbeatSupervisor
+    class Notifier {
+        +commTask()
+    }
+    Notifier --> EventQueue
+    Notifier --> Backoff
+    Notifier --> MessageFormat

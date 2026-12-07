@@ -1,0 +1,19 @@
+item,qtd,componente,funcao,preco_min_brl,preco_max_brl,fornecedor_sugerido
+1,1,ESP32 DevKit V1 30 pinos (ESP-WROOM-32),Microcontrolador com Wi-Fi,35.00,50.00,"Mercado Livre, Eletrogate, AliExpress"
+2,1,Modulo GY-521 (MPU6050),Acelerometro e giroscopio (IMU) I2C,12.00,20.00,"Eletrogate, Baú da Eletrônica"
+3,1,Bateria LiPo 3.7 V 1000 mAh (603450) com fios,Fonte de energia,25.00,40.00,"Mercado Livre, Baú da Eletrônica"
+4,1,Modulo TP4056 USB-C com protecao (DW01A + FS8205A),Carregador da LiPo e protecao,5.00,10.00,"Mercado Livre, AliExpress"
+5,1,Regulador LDO 3.3 V 500 mA HT7833 (ou ME6211C33) em placa adaptadora SOT-89,Alimentacao 3V3 do ESP32 a partir da bateria,4.00,10.00,"Mercado Livre, LCSC"
+6,4,Capacitores 10 uF (2x) e 100 nF (2x),Desacoplamento do LDO e filtro do ADC,1.00,3.00,Loja local de eletronica
+7,1,Buzzer ativo 3-5 V 12 mm,Alarme sonoro,2.00,4.00,"Eletrogate, loja local"
+8,1,Motor de vibracao tipo moeda 10 mm 3 V,Alarme vibratorio,4.00,8.00,"Mercado Livre, AliExpress"
+9,2,Transistor NPN BC337-25,Drivers do buzzer e do vibracall,1.00,2.00,Loja local de eletronica
+10,2,Diodo 1N4148,Diodo de roda livre (flyback),0.50,1.00,Loja local de eletronica
+11,8,"Resistores 1/4 W (220R x2, 680R, 1k, 10k x2, 100k x2)",LEDs / bases / pull-down / divisor da bateria,2.00,5.00,Loja local de eletronica
+12,2,LED difuso 5 mm (1 vermelho + 1 verde),Sinalizacao,1.00,2.00,Loja local de eletronica
+13,2,Botao tactil 12x12 mm com capa,CANCELAR (Estou bem) e SOS,2.00,6.00,Loja local de eletronica
+14,1,Chave deslizante mini (SS12D00),Liga/desliga,1.00,3.00,Loja local de eletronica
+15,1,Placa perfurada ilhada 5 x 7 cm,Montagem dos componentes,3.00,6.00,Loja local de eletronica
+16,1,"Fios 26-30 AWG, barra de pinos femea, termorretratil",Interligacoes,5.00,8.00,Loja local de eletronica
+17,1,Filamento PLA ou PETG (~40 g),Impressao 3D do gabinete,4.00,8.00,Laboratorio / loja de impressao 3D
+18,1,"Parafusos M2.5x8 (4x), presilha de cinto / velcro 25 mm",Fixacao do gabinete e uso na cintura,4.00,8.00,Loja de ferragens / armarinho

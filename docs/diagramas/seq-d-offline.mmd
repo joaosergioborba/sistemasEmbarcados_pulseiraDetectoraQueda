@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant DET as Tarefa Detecção
+    participant NVS as Fila persistente (NVS)
+    participant COM as Tarefa Comunicação
+    participant WIFI as Roteador Wi-Fi
+    participant TG as Telegram API
+    participant UI as Tarefa Alerta/UI
+
+    DET->>NVS: push(Evento FALL)
+    DET->>COM: EG_EVENT_PENDING
+    COM->>WIFI: conectar (WIFI_CONNECT_TIMEOUT_MS, em fatias)
+    WIFI--xCOM: sem resposta
+    COM->>UI: SEND_PENDING (2 piscadas vermelhas a cada 3 s)
+    COM->>COM: Backoff: espera 5 s, 10 s, 20 s ... até 300 s
+    Note over NVS: Evento permanece gravado mesmo se houver reinício
+    loop até reconectar (alimentando heartbeat/WDT a cada fatia)
+        COM->>WIFI: nova tentativa
+    end
+    WIFI-->>COM: conectado
+    COM->>COM: sincroniza NTP (se ainda não sincronizado)
+    loop enquanto a fila não estiver vazia
+        COM->>NVS: peek()
+        COM->>TG: sendMessage(texto com data/hora original do evento)
+        TG-->>COM: 200 OK
+        COM->>NVS: pop()
+    end
+    COM->>UI: SENT_OK
+    COM->>COM: Backoff.reset() e Wi-Fi desliga após WIFI_IDLE_OFF_MS
